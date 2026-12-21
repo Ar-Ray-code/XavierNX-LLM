@@ -1,0 +1,71 @@
+From 283c390fa3ce13760b65562cf3ed34efe9bca8e5 Mon Sep 17 00:00:00 2001
+From: Ar-Ray <67567093+Ar-Ray-code@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 11:43:35 +0000
+Subject: [PATCH] cuda: skip zero-padded V columns in gated_delta_net
+ (GGML_CUDA_GDN_V_ACTIVE)
+
+---
+ ggml/src/ggml-cuda/gated_delta_net.cu | 27 +++++++++++++++++++++++----
+ 1 file changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/ggml/src/ggml-cuda/gated_delta_net.cu b/ggml/src/ggml-cuda/gated_delta_net.cu
+index 75f56ff6b..3a5c0628d 100644
+--- a/ggml/src/ggml-cuda/gated_delta_net.cu
++++ b/ggml/src/ggml-cuda/gated_delta_net.cu
+@@ -482,19 +482,20 @@ static void launch_gated_delta_net(
+         int64_t sv1,   int64_t sv2, int64_t sv3,
+         int64_t sb1,   int64_t sb2, int64_t sb3,
+         int64_t neqk1, int64_t rq3,
+-        float scale, int64_t state_slot_stride, int K, const gdn_replay_args & rep, cudaStream_t stream, bool prologue = false) {
++        float scale, int64_t state_slot_stride, int K, const gdn_replay_args & rep, cudaStream_t stream, bool prologue = false, int64_t S_v_active = 0) {
+     //TODO: Add chunked kernel for even faster pre-fill
+     const int warp_size = ggml_cuda_info().devices[ggml_cuda_get_device()].warp_size;
+     // four columns per warp (see the kernel); shrink the CTA when the wider CTA would leave
+     // SMs without a CTA, so small head counts keep the device filled
+     const int nsm = ggml_cuda_info().devices[ggml_cuda_get_device()].nsm;
+     const int cols_per_warp = gdn_cols_per_warp;
++    const int64_t active_cols = (S_v_active > 0 && S_v_active <= S_v) ? S_v_active : S_v;
+     int num_warps = 4;
+-    while (num_warps > 1 && H*n_seqs*(S_v / (cols_per_warp * num_warps)) < nsm) {
++    while (num_warps > 1 && H*n_seqs*(active_cols / (cols_per_warp * num_warps)) < nsm) {
+         num_warps /= 2;
+     }
+     // one CTA covers cols_per_warp*num_warps columns (see the kernel)
+-    dim3      grid_dims(H, n_seqs, (S_v + cols_per_warp * num_warps - 1) / (cols_per_warp * num_warps));
++    dim3      grid_dims(H, n_seqs, (active_cols + cols_per_warp * num_warps - 1) / (cols_per_warp * num_warps));
+     dim3      block_dims(warp_size <= S_v ? warp_size : S_v, num_warps, 1);
+ 
+     const uint3 neqk1_magic = init_fastdiv_values(neqk1);
+@@ -718,10 +719,28 @@ static void ggml_cuda_op_gated_delta_net_t(
+         }
+     }
+ 
++    // NemoChonk GDP pads v from 64 to 128 with zeros; columns 64..127 stay identically zero and are discarded.
++    // Skipping those CTAs halves GDP state bandwidth and compute with bit-identical output.
++    static const int gdn_v_active_env = [] {
++        const char * env = getenv("GGML_CUDA_GDN_V_ACTIVE");
++        return env != nullptr ? atoi(env) : 0;
++    }();
++    int64_t S_v_active = S_v;
++    if (S_v == 128 && !kda) {
++        const ggml_tensor * tv = dst->src[2];
++        if (gdn_v_active_env > 0 && gdn_v_active_env <= S_v) {
++            S_v_active = gdn_v_active_env;
++        } else if (tv->op == GGML_OP_RESHAPE && tv->src[0] != nullptr && tv->src[0]->op == GGML_OP_PAD &&
++                   tv->src[0]->src[0] != nullptr && tv->src[0]->src[0]->ne[0] == 64 &&
++                   ggml_get_op_params_i32(tv->src[0], 0) == 0 && ggml_get_op_params_i32(tv->src[0], 1) == 64) {
++            S_v_active = 64;
++        }
++    }
++
+ #define GDN_LAUNCH_N(KDA, KEEP, REPLAY, N_TOKENS, REP) \
+     launch_gated_delta_net<T, KDA, KEEP, REPLAY>(q_d, k_d, v_d, g_d, b_d, s_d, dst_d, state_d, \
+         S_v, H, N_TOKENS, n_seqs, sq1, sq2, sq3, sv1, sv2, sv3, \
+-        sb1, sb2, sb3, neqk1, rq3, scale, state_slot_stride, K, REP, stream)
++        sb1, sb2, sb3, neqk1, rq3, scale, state_slot_stride, K, REP, stream, false, S_v_active)
+ #define GDN_LAUNCH(KDA, KEEP, REPLAY) GDN_LAUNCH_N(KDA, KEEP, REPLAY, n_tokens, rep)
+ 
+     if (pro) {
+-- 
+2.39.5
+

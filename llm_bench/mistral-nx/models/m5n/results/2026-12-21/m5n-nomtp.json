@@ -1,0 +1,97 @@
+{
+ "summary": {
+  "model": "mistral-5-nano-iq2_xxs",
+  "requests": 8,
+  "n_predict": 128,
+  "reps": 2,
+  "median_tps": 8.160805767814857,
+  "mean_tps": 8.147931703550142,
+  "min_tps": 8.05596549001996,
+  "max_tps": 8.1811489322119,
+  "name": "m5n/nomtp",
+  "nodes": 6,
+  "ctx": 16384
+ },
+ "requests": [
+  {
+   "rep": 0,
+   "prompt": 0,
+   "elapsed_s": 32.831,
+   "prompt_n": 65,
+   "predicted_n": 128,
+   "predicted_per_second": 8.05596549001996,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 1,
+   "elapsed_s": 17.417,
+   "prompt_n": 15,
+   "predicted_n": 128,
+   "predicted_per_second": 8.133978799776989,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 2,
+   "elapsed_s": 17.412,
+   "prompt_n": 16,
+   "predicted_n": 128,
+   "predicted_per_second": 8.148464248677271,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 3,
+   "elapsed_s": 17.825,
+   "prompt_n": 36,
+   "predicted_n": 128,
+   "predicted_per_second": 8.175526888567633,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 0,
+   "elapsed_s": 18.221,
+   "prompt_n": 65,
+   "predicted_n": 128,
+   "predicted_per_second": 8.158096981915234,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 1,
+   "elapsed_s": 17.053,
+   "prompt_n": 15,
+   "predicted_n": 128,
+   "predicted_per_second": 8.1811489322119,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 2,
+   "elapsed_s": 17.087,
+   "prompt_n": 16,
+   "predicted_n": 128,
+   "predicted_per_second": 8.163514553714478,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 3,
+   "elapsed_s": 17.596,
+   "prompt_n": 36,
+   "predicted_n": 128,
+   "predicted_per_second": 8.166757733517667,
+   "draft_n": null,
+   "draft_n_accepted": null
+  }
+ ]
+}

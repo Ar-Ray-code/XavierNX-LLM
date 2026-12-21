@@ -1,0 +1,87 @@
+From e8f7f7e408726317e387fd9e7fc500fb7ed01120 Mon Sep 17 00:00:00 2001
+From: Ar-Ray <67567093+Ar-Ray-code@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 11:43:35 +0000
+Subject: [PATCH] nemochonk: reduced-vocab MTP draft head and consecutive GDP
+ projection ordering
+
+---
+ src/models/nemochonk.cpp | 35 +++++++++++++++++++++++++++++------
+ 1 file changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/src/models/nemochonk.cpp b/src/models/nemochonk.cpp
+index 432628c93..80d19cc67 100644
+--- a/src/models/nemochonk.cpp
++++ b/src/models/nemochonk.cpp
+@@ -1,6 +1,7 @@
+ #include "models.h"
+ #include "llama-memory-hybrid-idx.h"
+ #include "llama-memory-recurrent.h"
++#include "mtp-draft-vocab.h"
+ 
+ void llama_model_nemochonk::load_arch_hparams(llama_model_loader & ml) {
+     ml.get_key(LLM_KV_ATTENTION_LAYERNORM_RMS_EPS,  hparams.f_norm_rms_eps);
+@@ -230,7 +231,15 @@ llama_model_nemochonk::graph::graph(const llm_graph_params & params) :
+     }
+     cb(x, "result_norm", -1);
+     res->t_embd = x;
+-    res->t_logits = build_lora_mm(model.output, x);
++    if (draft) {
++        if (ggml_tensor * d = mtp_draft_vocab_logits(ctx0, model.output, x)) {
++            res->t_logits = d;
++        } else {
++            res->t_logits = build_lora_mm(model.output, x);
++        }
++    } else {
++        res->t_logits = build_lora_mm(model.output, x);
++    }
+     cb(res->t_logits, "result_output", -1);
+ }
+ 
+@@ -385,8 +394,22 @@ ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp,
+     const int64_t channels = h*(d + r*(d + v));
+     GGML_ASSERT(ubatch.equal_seqs() && t*s == n_tokens);
+ 
+-    auto * qkv = ggml_concat(ctx0, build_lora_mm(l.wq, x), build_lora_mm(l.wk, x), 0);
+-    qkv = ggml_concat(ctx0, qkv, build_lora_mm(l.wv, x), 0);
++    // Group all 6 projections that share x consecutively so CUDA's q8_1 activation scratch is reused
++    auto * q_proj     = build_lora_mm(l.wq, x);
++    auto * k_proj     = build_lora_mm(l.wk, x);
++    auto * v_proj     = build_lora_mm(l.wv, x);
++    auto * g_proj     = build_lora_mm(l.wg, x);
++    auto * beta_proj  = build_lora_mm(l.ssm_beta, x);
++    auto * alpha_proj = build_lora_mm(l.ssm_alpha, x);
++    ggml_build_forward_expand(gf, q_proj);
++    ggml_build_forward_expand(gf, k_proj);
++    ggml_build_forward_expand(gf, v_proj);
++    ggml_build_forward_expand(gf, g_proj);
++    ggml_build_forward_expand(gf, beta_proj);
++    ggml_build_forward_expand(gf, alpha_proj);
++
++    auto * qkv = ggml_concat(ctx0, q_proj, k_proj, 0);
++    qkv = ggml_concat(ctx0, qkv, v_proj, 0);
+     qkv = ggml_reshape_3d(ctx0, qkv, channels, t, s);
+     auto * conv  = build_conv_state(inp, inp->mctx->get_r_l(il), qkv, hparams.ssm_d_conv, channels, il);
+     auto * mixed = ggml_silu(ctx0, ggml_ssm_conv(ctx0, conv, l.ssm_conv1d));
+@@ -398,8 +421,8 @@ ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp,
+     auto * q     = build_gdn_l2_norm(ctx0, part(0,   d, 1), 1e-6f);
+     auto * k     = build_gdn_l2_norm(ctx0, part(h*d, d, r), 1e-6f);
+     auto * value = part(h*d*(1 + r), v, r);
+-    auto * beta = ggml_sigmoid(ctx0, build_lora_mm(l.ssm_beta, x));
+-    auto * g = ggml_softplus(ctx0, ggml_add(ctx0, build_lora_mm(l.ssm_alpha, x), l.ssm_dt_b));
++    auto * beta = ggml_sigmoid(ctx0, beta_proj);
++    auto * g = ggml_softplus(ctx0, ggml_add(ctx0, alpha_proj, l.ssm_dt_b));
+     g = ggml_mul(ctx0, g, l.ssm_a);
+     if (hparams.ssm_decay_min < 0.0f) {
+         g = ggml_clamp(ctx0, g, hparams.ssm_decay_min, 0.0f);
+@@ -421,7 +444,7 @@ ggml_tensor * llama_model_nemochonk::graph::build_gdp(llm_graph_input_rs * inp,
+             ggml_reshape_4d(ctx0, beta,  1, h, t*r, s), state, il);
+     out = ggml_view_3d(ctx0, out, v, h, n_tokens, out->nb[1], r*out->nb[2], (r - 1)*out->nb[2]);
+     out = ggml_cont_2d(ctx0, out, v*h, n_tokens);
+-    out = ggml_mul(ctx0, out, ggml_silu(ctx0, build_lora_mm(l.wg, x)));
++    out = ggml_mul(ctx0, out, ggml_silu(ctx0, g_proj));
+     out = ggml_rms_norm(ctx0, ggml_reshape_3d(ctx0, out, v, h, n_tokens), hparams.f_norm_rms_eps);
+     out = ggml_mul(ctx0, ggml_reshape_2d(ctx0, out, v*h, n_tokens), l.ssm_norm);
+     return build_lora_mm(l.wo, out);
+-- 
+2.39.5
+
