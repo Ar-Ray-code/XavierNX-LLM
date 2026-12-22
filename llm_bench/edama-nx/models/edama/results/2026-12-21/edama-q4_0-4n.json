@@ -1,0 +1,97 @@
+{
+ "summary": {
+  "model": "edama-petit-0.1-31b-a3b-q4_0-4n",
+  "requests": 8,
+  "n_predict": 128,
+  "reps": 2,
+  "median_tps": 16.16008856094429,
+  "mean_tps": 16.127382701697364,
+  "min_tps": 15.922161442191772,
+  "max_tps": 16.204343146743085,
+  "name": "edama/q4_0-4n",
+  "nodes": 4,
+  "ctx": 16384
+ },
+ "requests": [
+  {
+   "rep": 0,
+   "prompt": 0,
+   "elapsed_s": 11.574,
+   "prompt_n": 76,
+   "predicted_n": 128,
+   "predicted_per_second": 15.922161442191772,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 1,
+   "elapsed_s": 8.513,
+   "prompt_n": 19,
+   "predicted_n": 128,
+   "predicted_per_second": 16.053610463313518,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 2,
+   "elapsed_s": 8.423,
+   "prompt_n": 17,
+   "predicted_n": 128,
+   "predicted_per_second": 16.155343678859243,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 0,
+   "prompt": 3,
+   "elapsed_s": 8.549,
+   "prompt_n": 26,
+   "predicted_n": 128,
+   "predicted_per_second": 16.135138774898298,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 0,
+   "elapsed_s": 8.983,
+   "prompt_n": 76,
+   "predicted_n": 128,
+   "predicted_per_second": 16.164833443029337,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 1,
+   "elapsed_s": 8.369,
+   "prompt_n": 19,
+   "predicted_n": 128,
+   "predicted_per_second": 16.182493676403897,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 2,
+   "elapsed_s": 8.323,
+   "prompt_n": 17,
+   "predicted_n": 128,
+   "predicted_per_second": 16.204343146743085,
+   "draft_n": null,
+   "draft_n_accepted": null
+  },
+  {
+   "rep": 1,
+   "prompt": 3,
+   "elapsed_s": 8.435,
+   "prompt_n": 26,
+   "predicted_n": 128,
+   "predicted_per_second": 16.201136988139748,
+   "draft_n": null,
+   "draft_n_accepted": null
+  }
+ ]
+}
