@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portrait Chat &amp; Cluster Monitor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Desktop Preview Toolbar (hidden automatically on 600x1024 kiosk displays) -->
+  <div class="preview-bar" id="previewBar">
+    <div class="preview-title">
+      <span class="preview-dot"></span>
+      <span>7&quot; IPS Portrait Preview (600&times;1024 &middot; 90&deg; CCW)</span>
+    </div>
+    <div class="preview-actions">
+      <button type="button" class="preview-btn active" data-scale="fit">フィット</button>
+      <button type="button" class="preview-btn" data-scale="1:1">実寸 600&times;1024</button>
+      <button type="button" class="preview-btn" data-scale="fill">全画面</button>
+    </div>
+  </div>
+
+  <!-- 600x1024 Portrait Device Stage -->
+  <div class="stage" id="stage">
+    <main class="device-frame" id="deviceFrame" aria-label="Cluster Chat Display">
+
+      <!-- Top Header: Large LLM Model Name + Top-Right Settings Gear -->
+      <header class="top-bar">
+        <div class="model-heading" id="modelLabel" title="LLM Model">Model : Mistral 5 Nano</div>
+        <button type="button" class="header-settings-btn" id="openSettingsBtn" title="設定" aria-label="設定を開く">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Main Telegram-Style Chat Wallpaper Area -->
+      <section class="chat-canvas" id="chatCanvas">
+
+        <!-- Screen 1: Preset Question Launcher -->
+        <div class="screen screen-home active" id="screenHome">
+          <div class="preset-list" id="presetList" role="list" aria-label="事前プロンプト一覧">
+            <!-- Preset cards injected by app.js -->
+          </div>
+
+          <form class="composer-bar" id="composerForm" autocomplete="off">
+            <input
+              type="text"
+              id="composerInput"
+              class="composer-input"
+              placeholder="質問を入力..."
+              maxlength="1000"
+            />
+            <button type="submit" class="composer-send" id="composerSend" aria-label="送信">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Screen 2: Selected Question & AI Response Bubble -->
+        <div class="screen screen-chat" id="screenChat">
+          <div class="user-bubble-wrap">
+            <div class="user-bubble" id="selectedQuestionBubble">
+              <div class="user-bubble-text" id="selectedQuestionText"></div>
+            </div>
+          </div>
+
+          <div class="ai-bubble-wrap">
+            <div class="ai-bubble" id="aiBubble">
+              <div class="ai-bubble-scroll" id="aiBubbleScroll">
+                <div class="typing-indicator hidden" id="typingIndicator" aria-label="生成中">
+                  <span></span><span></span><span></span>
+                  <span class="typing-label">応答を生成中...</span>
+                </div>
+                <div class="ai-content" id="aiContent"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar (Stop while generating + Back to Screen 1) -->
+          <div class="chat-action-bar">
+            <button type="button" class="stop-btn hidden" id="stopGenBtn">停止</button>
+            <button type="button" class="back-btn" id="backHomeBtn" title="質問一覧に戻る" aria-label="質問一覧に戻る">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>質問一覧へ</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Always-Visible Cluster Performance Strip (tok/s & Total Power) -->
+      <section class="metrics-strip" id="metricsStrip" aria-label="推論速度と合計消費電力">
+        <div class="metric-box metric-speed" id="speedBox">
+          <span class="metric-dot" id="speedDot" aria-hidden="true"></span>
+          <span class="metric-label">速度</span>
+          <span class="metric-val" id="speedValue">--.-</span>
+          <span class="metric-unit">tok/s</span>
+        </div>
+        <div class="metric-box metric-power" id="powerBox">
+          <span class="metric-label">消費電力</span>
+          <span class="metric-val" id="totalPowerValue">--.-</span>
+          <span class="metric-unit">W</span>
+        </div>
+      </section>
+
+      <!-- Bottom 6-Node Jetson Cluster Telemetry Dock -->
+      <section class="node-dock" id="nodeDock" aria-label="各ノードの使用状況">
+        <div class="node-grid" id="nodeGrid">
+          <!-- 6 node tiles rendered by app.js -->
+        </div>
+        <div class="node-detail-bar hidden" id="nodeDetailBar"></div>
+      </section>
+
+      <!-- Settings Modal Overlay -->
+      <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h2 id="settingsTitle">事前プロンプト・表示設定</h2>
+            <button type="button" class="modal-close" id="closeSettingsBtn" aria-label="閉じる">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="setting-banner">
+              <span class="badge-chip" id="settingsModelBadge">Mistral 5 Nano (Tuned)</span>
+              <span class="badge-chip ok">Thinking: OFF</span>
+              <span class="badge-chip ok">Tools: OFF</span>
+            </div>
+
+            <label class="field-label" for="systemPromptInput">事前システムプロンプト</label>
+            <textarea id="systemPromptInput" class="field-textarea" rows="3" placeholder="AIの振る舞いを設定..."></textarea>
+
+            <div class="section-row">
+              <span class="field-label">事前質問ボタン（画面1）</span>
+              <button type="button" class="small-btn" id="addPresetBtn">+ 追加</button>
+            </div>
+            <div class="preset-editor-list" id="presetEditorList"></div>
+
+            <div class="param-grid">
+              <div class="param-card">
+                <div class="param-head">
+                  <label for="tempRange">Temperature</label>
+                  <span id="tempValue">0.4</span>
+                </div>
+                <input type="range" id="tempRange" min="0" max="1.2" step="0.1" value="0.4" />
+              </div>
+              <div class="param-card">
+                <div class="param-head">
+                  <label for="maxTokensRange">Max Tokens</label>
+                  <span id="maxTokensValue">512</span>
+                </div>
+                <input type="range" id="maxTokensRange" min="64" max="2048" step="64" value="512" />
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="showComposerToggle" checked />
+              <span>画面1に自由入力欄を表示する</span>
+            </label>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-secondary" id="resetSettingsBtn">初期値に戻す</button>
+            <button type="button" class="btn-primary" id="saveSettingsBtn">保存</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
