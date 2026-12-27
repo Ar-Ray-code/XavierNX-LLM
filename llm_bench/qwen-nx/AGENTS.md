@@ -41,6 +41,20 @@ State as of 2026-12-08. Read README.md first for layout and usage.
 - Free memory drops once early and then stays flat on every node (no leak). RPC0 has the least headroom
   (280 MiB on q40, was 373 before unification); watch it if the tensor split or context grows.
 
+## Power (`../../power_monitor/power_bench.sh`, 2026-12-11, VDD_IN = module input, sudo tegrastats every 100 ms)
+
+Inference nodes only (4 RPC workers + host), W. Total = per 1 s bin, sum of each node's max (slightly conservative).
+
+| phase | q36 total peak / mean | q40 total peak / mean | max single node |
+| --- | --- | --- | --- |
+| idle (models loaded) | 21.6 / 21.3 | 21.5 / 21.2 | 4.6 |
+| prefill 15,360 tokens | **50.0** / 32.1 | 47.5 / 31.1 | 14.3 (host, q40); workers 10.6-11.0 |
+| decode (bench) | 38.6 / 31.8 | 36.6 / 30.4 | 8.6 (host, q36) |
+
+- Prefill is the peak: prompt ubatches are pipelined across devices, so several GPUs run at once. Decode runs one GPU at a time.
+- The coordinator adds ~4.3 W (peak 5.2 W) if it is a Xavier NX; it does no inference.
+- VDD_IN excludes the carrier board (NVMe, fan, Ethernet PHY) and PSU losses; measure at the wall for a power budget.
+
 ## Pitfalls
 
 - Build with `-j2` at most on an 8 GB Xavier NX without swap; `-j4` hard-hangs the board (power cycle needed).

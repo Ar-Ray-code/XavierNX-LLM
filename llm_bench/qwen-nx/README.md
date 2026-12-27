@@ -69,6 +69,7 @@ scripts/server.sh start q36 --restart unless-stopped    # or q40
 scripts/setup-coordinator.sh               # ssh forward 127.0.0.1:8080 -> host node
 scripts/bench.sh q36 q40                   # decode benchmark -> results/<date>/ (git-ignored; keep under models/<m>/results/)
 VAL_MODEL=qwen3.6-35b-a3b-q4_k_m val/validate.sh <label> 15   # full validation against 127.0.0.1:8080
+ENV_FILE="$PWD/.env" VAL_MODEL=qwen3.6-35b-a3b-q4_k_m ../../power_monitor/power_bench.sh <label>    # power (sudo tegrastats) during idle / 15K prefill / decode
 ```
 
 A model name is `models/<name>/model.env`; `<name>/<variant>` selects `models/<name>/variants/<variant>.env`
