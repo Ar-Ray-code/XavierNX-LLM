@@ -1,4 +1,4 @@
-# JetKyun GUI
+# XavierNX-LLM GUI
 
 Portrait touchscreen chat and live cluster-monitor UI designed for a 7-inch 1024×600 HDMI capacitive touchscreen rotated **90° counterclockwise (left)** to **600×1024**.
 
@@ -49,10 +49,10 @@ TELEMETRY_MODE=mock python3 server.py
 ## Running as a Service
 
 ```bash
-sed "s|<USER>|$USER|g; s|<GUI_DIR>|$PWD|g" systemd/jetkyun-gui.service.example \
-  | sudo tee /etc/systemd/system/jetkyun-gui.service >/dev/null
+sed "s|<USER>|$USER|g; s|<GUI_DIR>|$PWD|g" systemd/xaviernx-llm-gui.service.example \
+  | sudo tee /etc/systemd/system/xaviernx-llm-gui.service >/dev/null
 sudo systemctl daemon-reload
-sudo systemctl enable --now jetkyun-gui.service
+sudo systemctl enable --now xaviernx-llm-gui.service
 ```
 
 ## HDMI 7" Touchscreen (Physical 90° CCW / `xrandr --rotate right`)
@@ -61,11 +61,11 @@ When connecting the 1024×600 HDMI capacitive touchscreen (e.g. USB HID `222a:00
 
 1. Install the libinput touchscreen calibration matrix matching `xrandr --rotate right`:
    ```bash
-   sudo cp kiosk/99-jetkyun-touch-rotate-right.conf /etc/X11/xorg.conf.d/
+   sudo cp kiosk/99-xaviernx-llm-touch-rotate-right.conf /etc/X11/xorg.conf.d/
    ```
 2. Launch fullscreen rotated portrait kiosk (mouse pointer enabled, touch acts as mouse click/drag):
    ```bash
    chmod +x kiosk/start-kiosk.sh
    DISPLAY=:0 ./kiosk/start-kiosk.sh http://127.0.0.1:8085/?kiosk=1
    ```
-3. Optional auto-start on boot via `kiosk/jetkyun-kiosk.service.example`.
+3. Optional auto-start on boot via `kiosk/xaviernx-llm-kiosk.service.example`.

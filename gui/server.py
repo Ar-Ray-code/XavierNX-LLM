@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JetKyun Portrait Kiosk GUI Server.
+"""XavierNX-LLM Portrait Kiosk GUI Server.
 
 Zero-dependency Python 3.8+ HTTP + SSE server designed for low-RAM Jetson hosts:
 - Serves the 600x1024 Telegram-inspired chat + live log + 6-node heatmap UI
@@ -54,7 +54,7 @@ def load_env_file(path: Path) -> None:
 def default_settings(default_model: str) -> Dict[str, Any]:
     return {
         "system_prompt": (
-            "あなたはJetsonクラスタ上で動作するローカルAIアシスタント「JetKyun」です。"
+            "あなたはJetsonクラスタ上で動作するローカルAIアシスタント「XavierNX-LLM」です。"
             "簡潔でわかりやすく、親しみやすい日本語で回答してください。"
         ),
         "presets": [
@@ -208,7 +208,7 @@ class AppState:
     def start(self) -> None:
         self.logs.add(
             "system",
-            f"JetKyun GUI ready (model={self.llm_model}, thinking=OFF, tools=OFF)",
+            f"XavierNX-LLM GUI ready (model={self.llm_model}, thinking=OFF, tools=OFF)",
             "info",
         )
         self.telemetry.start()
@@ -697,7 +697,7 @@ def main() -> int:
     signal.signal(signal.SIGINT, shutdown_handler)
 
     print(
-        f"JetKyun GUI listening on http://{host}:{port} -> LLM {app.llm_api_base} ({app.llm_model})",
+        f"XavierNX-LLM GUI listening on http://{host}:{port} -> LLM {app.llm_api_base} ({app.llm_model})",
         flush=True,
     )
     try:

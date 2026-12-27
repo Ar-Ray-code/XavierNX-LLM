@@ -1,0 +1,17 @@
+# Example systemd unit for the XavierNX-LLM GUI web server (0.0.0.0:8085).
+# Replace <USER> and <GUI_DIR> before installing to /etc/systemd/system/xaviernx-llm-gui.service.
+[Unit]
+Description=XavierNX-LLM Portrait Chat & Cluster Monitor GUI Server
+After=network.target
+
+[Service]
+Type=simple
+User=<USER>
+WorkingDirectory=<GUI_DIR>
+Environment=ENV_FILE=<GUI_DIR>/.env
+ExecStart=/usr/bin/python3 <GUI_DIR>/server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Launch JetKyun GUI in fullscreen portrait (600x1024) on a 7" 1024x600 HDMI touchscreen
+# Launch XavierNX-LLM GUI in fullscreen portrait (600x1024) on a 7" 1024x600 HDMI touchscreen
 # physically rotated 90 degrees counterclockwise (display rendered with xrandr --rotate right).
 #
 # Usage:
@@ -36,7 +36,7 @@ if [ -n "$OUTPUT" ]; then
 fi
 
 # Align capacitive touchscreen axes for xrandr --rotate right (90° CW rendering).
-# Guard against double-rotation when /etc/X11/xorg.conf.d/99-jetkyun-touch-rotate-right.conf
+# Guard against double-rotation when /etc/X11/xorg.conf.d/99-xaviernx-llm-touch-rotate-right.conf
 # already sets "libinput Calibration Matrix" to a non-identity matrix.
 if command -v xinput >/dev/null 2>&1; then
     while IFS= read -r tid; do
@@ -79,7 +79,7 @@ elif command -v firefox >/dev/null 2>&1; then
     export GTK_USE_PORTAL=0
     export NO_AT_BRIDGE=1
     unset DBUS_SESSION_BUS_ADDRESS || true
-    PROFILE_DIR="${HOME}/.cache/jetkyun-kiosk-firefox"
+    PROFILE_DIR="${HOME}/.cache/xaviernx-llm-kiosk-firefox"
     mkdir -p "${PROFILE_DIR}/chrome"
     GUI_HOST_ONLY=$(printf '%s' "$GUI_URL" | sed -E 's#^[a-zA-Z0-9+.-]+://([^/:]+).*#\1#')
     NO_PROXIES="localhost, 127.0.0.1, ::1"

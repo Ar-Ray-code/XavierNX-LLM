@@ -1,10 +1,10 @@
 # Example systemd unit for auto-launching the 600x1024 portrait HDMI kiosk on multi-user.target
 # without starting a heavy desktop environment (uses xinit + Xorg + matchbox-window-manager).
-# Replace <USER> and <GUI_DIR> before installing to /etc/systemd/system/jetkyun-kiosk.service.
+# Replace <USER> and <GUI_DIR> before installing to /etc/systemd/system/xaviernx-llm-kiosk.service.
 [Unit]
-Description=JetKyun Portrait HDMI Kiosk (600x1024, panel 90deg CCW / xrandr right)
-After=network.target jetkyun-gui.service systemd-user-sessions.service
-Wants=jetkyun-gui.service
+Description=XavierNX-LLM Portrait HDMI Kiosk (600x1024, panel 90deg CCW / xrandr right)
+After=network.target xaviernx-llm-gui.service systemd-user-sessions.service
+Wants=xaviernx-llm-gui.service
 Conflicts=getty@tty7.service
 
 [Service]
@@ -13,10 +13,10 @@ User=<USER>
 Group=<USER>
 SupplementaryGroups=video render input audio tty
 WorkingDirectory=/home/<USER>
-RuntimeDirectory=jetkyun-kiosk
+RuntimeDirectory=xaviernx-llm-kiosk
 RuntimeDirectoryMode=0700
 Environment=HOME=/home/<USER>
-Environment=XDG_RUNTIME_DIR=/run/jetkyun-kiosk
+Environment=XDG_RUNTIME_DIR=/run/xaviernx-llm-kiosk
 StandardInput=tty
 StandardOutput=journal
 StandardError=journal
